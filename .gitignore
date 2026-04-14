@@ -1,0 +1,6 @@
+Notes/
+node_modules/
+dist/
+dist-electron/
+.source-archive-dev-data/
+release/

@@ -1,0 +1,65 @@
+{
+  "name": "source-archive",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source-Archive desktop app",
+  "main": "dist-electron/main/main.js",
+  "scripts": {
+    "clean": "powershell -NoProfile -Command \"if (Test-Path dist) { Remove-Item -Recurse -Force dist }; if (Test-Path dist-electron) { Remove-Item -Recurse -Force dist-electron }\"",
+    "dev": "concurrently -k \"npm:dev:renderer\" \"npm:dev:electron:build\" \"npm:dev:electron:app\"",
+    "dev:electron:app": "wait-on tcp:5173 file:dist-electron/main/main.js && powershell -NoProfile -Command \"$env:SOURCE_ARCHIVE_OPEN_DEVTOOLS='0'; node scripts/launch-electron.cjs\"",
+    "dev:electron:build": "tsc -p tsconfig.electron.json --watch --preserveWatchOutput",
+    "dev:renderer": "vite",
+    "build": "npm run build:renderer && npm run build:electron",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "build:renderer": "vite build",
+    "dist:win": "npm run build && electron-builder --win portable",
+    "debug:storage": "npm run build:electron && node scripts/run-electron-node.cjs dist-electron/main/debug-storage.js",
+    "postinstall": "electron-rebuild -f -w better-sqlite3",
+    "rebuild:native": "electron-rebuild -f -w better-sqlite3",
+    "start": "node scripts/launch-electron.cjs",
+    "test": "npm run build:electron && node scripts/run-electron-node.cjs --test test/storage.test.cjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.electron.json"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^4.0.3",
+    "@types/node": "^24.0.0",
+    "concurrently": "^9.1.2",
+    "electron": "^37.2.0",
+    "electron-builder": "^26.8.1",
+    "typescript": "^5.8.3",
+    "vite": "^7.0.0",
+    "wait-on": "^8.0.3"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.9.0"
+  },
+  "build": {
+    "appId": "com.sourcearchive.app",
+    "productName": "Source Archive",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "dist-electron/**",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Source-Archive-${version}.exe"
+    },
+    "npmRebuild": false
+  }
+}
