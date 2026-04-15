@@ -1,6 +1,6 @@
 # Source-Archive
 
-`Source-Archive` is a Windows desktop app for archiving local PDFs and public web pages for offline retrieval.
+`Source-Archive` is a desktop app for archiving local PDFs and public web pages for offline retrieval.
 
 It uses Electron for the desktop shell, SQLite for metadata, and app-managed local storage for archived PDFs. Users can add a source, attach manual metadata, browse saved sources, filter by tags, edit metadata, open the archived PDF, reopen the original URL for web captures, and delete sources locally.
 
@@ -17,7 +17,7 @@ Core capabilities:
 - Delete both metadata and the stored PDF with confirmation
 
 Current scope:
-- Single-user Windows desktop usage
+- Single-user desktop usage
 - Public web pages only for URL capture
 - Fully local storage with no backend, sync, or telemetry
 - Duplicate sources are allowed
@@ -28,7 +28,7 @@ Current scope:
 - Vite
 - TypeScript
 - `better-sqlite3`
-- Electron Builder for Windows packaging
+- Electron Builder for desktop packaging
 
 Code layout:
 - `src/main/`: Electron main process, filesystem access, SQLite access, source services, IPC
@@ -41,7 +41,7 @@ Code layout:
 ## Setup
 
 Requirements:
-- Windows
+- macOS or Windows
 - Node.js and npm
 
 Install dependencies:
@@ -74,21 +74,31 @@ Debug storage initialization without launching the full UI:
 npm run debug:storage
 ```
 
-## Building A Windows EXE
+## Building Packages
 
-Create a packaged portable Windows executable:
+Create a packaged app for the current platform:
+
+macOS:
+
+```bash
+npm run dist:mac
+```
+
+Windows:
 
 ```bash
 npm run dist:win
 ```
 
 Build output:
-- `release/Source-Archive-<version>.exe`
-- `release/win-unpacked/`
+- macOS: `release/*.dmg` and `release/*.zip`
+- Windows: `release/Source-Archive-<version>.exe`
+- Electron Builder unpacked app folders under `release/` for the target platform
 
 Notes:
-- The current packaging target is a portable `.exe`, not an installer
-- The packaged app is currently unsigned
+- The macOS target currently produces unsigned archives and does not include notarization
+- The Windows target is a portable `.exe`, not an installer
+- Packaged apps are currently unsigned
 - If no custom icon is configured, Electron Builder will use the default Electron icon
 
 ## Data Storage
@@ -103,12 +113,13 @@ Development:
   - `captures/`
 
 Packaged app:
-- Data lives under Electron's Windows user data directory
+- Data lives under Electron's platform-specific user data directory
 - The app stores its files in a `storage/` subdirectory of the packaged app's `userData` path
 - In practice this is typically something like:
-  - `C:\Users\<you>\AppData\Roaming\Source Archive\storage\`
+  - macOS: `~/Library/Application Support/Source Archive/storage/`
+  - Windows: `C:\Users\<you>\AppData\Roaming\Source Archive\storage\`
 
-The Browse screen includes an `Open Storage Folder` button so the active storage location can be opened directly in Explorer.
+The Browse screen includes an `Open Storage Folder` button so the active storage location can be opened in the platform file manager.
 
 To reset local development data:
 - close the app
@@ -183,7 +194,7 @@ Data consistency rules:
 Current limitations:
 - URL capture is best-effort for ordinary public pages only
 - Logged-in, paywalled, protected, or highly dynamic pages may fail or export incompletely
-- The packaged app is unsigned, so Windows may show trust warnings depending on the environment
+- Packaged builds are unsigned, so macOS Gatekeeper or Windows may show trust warnings depending on the environment
 
 ## Testing
 

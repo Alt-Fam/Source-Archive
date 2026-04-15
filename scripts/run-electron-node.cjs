@@ -1,7 +1,7 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 
-const electronBinary = path.join(__dirname, '..', 'node_modules', 'electron', 'dist', 'electron.exe');
+const electronBinary = require('electron');
 const projectRoot = path.join(__dirname, '..');
 const args = process.argv.slice(2);
 
